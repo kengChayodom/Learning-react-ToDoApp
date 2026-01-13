@@ -1,5 +1,6 @@
 import { useState } from "react"
 import ToDoList from "./components/todolist"
+import { Link, useSearchParams } from "react-router-dom";
 
 
 interface List{
@@ -26,7 +27,7 @@ export default function App(){
             return;
         }
         const ToAddTodoList:List = {
-            id: String(Date.now),
+            id: String(Date.now()),
             name: createInput
         }
         const temp = [...todoList,ToAddTodoList];
@@ -44,22 +45,42 @@ export default function App(){
        })
        setTodoList(temp);
     }
+
+    const [searchParams, setSearchParams] = useSearchParams();
+    const query = searchParams.get("q") || "";
+
+    const filteredList = todoList.filter((item) => 
+        item.name.toLowerCase().includes(query.toLowerCase())
+    );
     
     return (
     <>
      
     <div className="flex flex-col items-center justify-center p-10 font-sans">
         <h1 className="font-bold text-3xl pt-30">Todo list for I เก่ง</h1>
+        <div className="text-center ">
+            <input placeholder="Search" className="border" type="text" value={query} onChange={(e) => setSearchParams({q: e.target.value})}/>
+            <p> Current {query}</p>
+        </div>
+
         <div className="flex gap-2 pt-5">
-            <input className="border border-gray-800" type="text" value={createInput} onChange={(e) => setCreateInput(e.target.value)}/>
+            <input placeholder="Add" className=" border border-gray-800" type="text" value={createInput} onChange={(e) => setCreateInput(e.target.value)}/>
             <button className="border-b-black border cursor-pointer" onClick={handlerAdd} >Add</button>
         </div>
         <div className="pt-5">
-            {todoList.map((value) => {
-                return <ToDoList id={value.id} name={value.name} onDeleteList={hanlderDelete} onEditList={hanlderEdit} />
+            {filteredList.map((value) => {
+                return ( 
+                    <div>
+                        <Link to={`/todolist/${value.id}`} className="text-blue-500 ">
+                    Open
+                    </Link>
+                        <div>
+                            <ToDoList id={value.id} name={value.name} onDeleteList={hanlderDelete} onEditList={hanlderEdit} />
+                        </div>
+                    </div>
+                    )             
             })}
         </div>
-
     </div>    
     </>)
 }
